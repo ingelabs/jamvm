@@ -72,8 +72,8 @@
 /* Bits used within the chunk header (see also alloc.h) */
 #define ALLOC_BIT               1
 #define SPECIAL_BIT             4
-#define HAS_HASHCODE_BIT        (1<<31)
-#define HASHCODE_TAKEN_BIT      (1<<30)
+#define HAS_HASHCODE_BIT        (1u<<31)
+#define HASHCODE_TAKEN_BIT      (1u<<30)
 
 #define HDR_FLAGS_MASK          ~(ALLOC_BIT|FLC_BIT|SPECIAL_BIT| \
                                   HAS_HASHCODE_BIT|HASHCODE_TAKEN_BIT)

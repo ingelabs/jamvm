@@ -79,7 +79,7 @@
 
 #define TID_SHIFT   (COUNT_SIZE+COUNT_SHIFT)
 #define TID_SIZE    (32-TID_SHIFT)
-#define TID_MASK    (((1<<TID_SIZE)-1)<<TID_SHIFT)
+#define TID_MASK    (((1u<<TID_SIZE)-1)<<TID_SHIFT)
 
 #define SCAVENGE(ptr)                                           \
 ({                                                              \
