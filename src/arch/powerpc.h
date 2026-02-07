@@ -49,10 +49,10 @@
     result;                                         \
 })
 
-#ifdef __ppc64__
+#if defined(__ppc64__) || defined(__PPC64__)
 #define COMPARE_AND_SWAP_64(addr, old_val, new_val) \
 ({                                                  \
-    int result, read_val;                           \
+    uintptr_t result, read_val;                     \
     __asm__ __volatile__ ("                         \
                 li %0,0\n                           \
         1:      ldarx %1,0,%2\n                     \
