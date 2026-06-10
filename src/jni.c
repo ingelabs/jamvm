@@ -517,6 +517,10 @@ jclass Jam_FindClass(JNIEnv *env, const char *name) {
 
     class = findClassFromClassLoader((char*) name, loader);
 
+    /* FindClass must initialise the class it returns (JDK-8230686) */
+    if(class != NULL && initClass(class) == NULL)
+        return NULL;
+
     return addJNILref(class);
 }
 
