@@ -19,7 +19,12 @@
  */
 
 #include <signal.h>
+#ifdef __APPLE__
+#include <mach/mach.h>
+#include <mach/semaphore.h>
+#else
 #include <semaphore.h>
+#endif
 
 #include "jam.h"
 #include "symbol.h"
@@ -163,13 +168,25 @@ void classlibThreadName2Buff(Object *jThread, char *buffer, int buff_len) {
     String2Buff(name, buffer, buff_len);
 }
 
+#ifdef __APPLE__
+static semaphore_t signal_sem;
+#define SIGNAL_SEM_INIT(sem) (semaphore_create(mach_task_self(), &(sem), \
+                             SYNC_POLICY_FIFO, 0) == KERN_SUCCESS)
+#define SIGNAL_SEM_POST(sem) semaphore_signal(sem)
+#define SIGNAL_SEM_WAIT(sem) semaphore_wait(sem)
+#else
 static sem_t signal_sem;
+#define SIGNAL_SEM_INIT(sem) (sem_init(&(sem), 0, 0) == 0)
+#define SIGNAL_SEM_POST(sem) sem_post(&(sem))
+#define SIGNAL_SEM_WAIT(sem) sem_wait(&(sem))
+#endif
+
 static MethodBlock *signal_dispatch_mb;
 static sig_atomic_t pending_signals[NSIG];
 
 void signalHandler(int sig) {
     pending_signals[sig] = TRUE;
-    sem_post(&signal_sem);
+    SIGNAL_SEM_POST(signal_sem);
 }
 
 void classlibSignalThread(Thread *self) {
@@ -178,7 +195,7 @@ void classlibSignalThread(Thread *self) {
     disableSuspend0(self, &self);
     for(;;) {
         do {
-            sem_wait(&signal_sem);
+            SIGNAL_SEM_WAIT(signal_sem);
 
             for(sig = 0; sig < NSIG && !pending_signals[sig]; sig++);
         } while(sig == NSIG);
@@ -235,7 +252,8 @@ int classlibInitialiseSignals() {
      * Initialise everything used by signalHandler before installing
      * it, as these signals may already be unblocked.
      */
-    sem_init(&signal_sem, 0, 0);
+    if(!SIGNAL_SEM_INIT(signal_sem))
+        return FALSE;
 
     signal_class = findSystemClass(SYMBOL(sun_misc_Signal));
     if(signal_class == NULL)
