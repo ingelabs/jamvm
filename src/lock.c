@@ -565,8 +565,10 @@ int initialiseMonitor() {
     return TRUE;
 }
 
-/* Called by the GC at the end of the mark phase, while the mark bits are
-   final. Clear references to unmarked (dead) objects. */
+/* Called by the GC at the end of the mark phase.
+   Clear references to unmarked objects. Otherwise, a later GC
+   could mark a dead object's address from a stale stack slot,
+   and compaction would then thread it as if it were live. */
 
 #define ITERATE(ptr) {                                   \
     Monitor *mon = (Monitor*)ptr;                        \
@@ -574,7 +576,7 @@ int initialiseMonitor() {
         mon->obj = NULL;                                 \
 }
 
-void freeMonitorCacheRefs() {
+void clearMonitorCacheRefs() {
    hashIterate(mon_cache);
 }
 

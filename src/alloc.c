@@ -790,7 +790,7 @@ static void doMark(Thread *self, int mark_soft_refs) {
     freeInternedStrings();
 
     /* Clear monitor cache references to objects which are unmarked */
-    freeMonitorCacheRefs();
+    clearMonitorCacheRefs();
 
     /* Handle JNI weak global references.  First, scan the global
        weak reference list and move any unmarked entries to the
