@@ -565,6 +565,21 @@ int initialiseMonitor() {
     return TRUE;
 }
 
+/* Called by the GC at the end of the mark phase, while the mark bits are
+   final. Clear references to unmarked (dead) objects. */
+
+#define ITERATE(ptr) {                                   \
+    Monitor *mon = (Monitor*)ptr;                        \
+    if(mon->obj != NULL && !isMarked(mon->obj))          \
+        mon->obj = NULL;                                 \
+}
+
+void freeMonitorCacheRefs() {
+   hashIterate(mon_cache);
+}
+
+#undef ITERATE
+
 /* Heap compaction support */
 
 #define ITERATE(ptr) {               \
