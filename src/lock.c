@@ -565,6 +565,23 @@ int initialiseMonitor() {
     return TRUE;
 }
 
+/* Called by the GC at the end of the mark phase.
+   Clear references to unmarked objects. Otherwise, a later GC
+   could mark a dead object's address from a stale stack slot,
+   and compaction would then thread it as if it were live. */
+
+#define ITERATE(ptr) {                                   \
+    Monitor *mon = (Monitor*)ptr;                        \
+    if(mon->obj != NULL && !isMarked(mon->obj))          \
+        mon->obj = NULL;                                 \
+}
+
+void clearMonitorCacheRefs() {
+   hashIterate(mon_cache);
+}
+
+#undef ITERATE
+
 /* Heap compaction support */
 
 #define ITERATE(ptr) {               \

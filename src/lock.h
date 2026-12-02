@@ -37,3 +37,4 @@ extern void objectWait(Object *ob, long long ms, int ns, int interruptible);
 extern int objectLockedByCurrent(Object *ob);
 extern Thread *objectLockedBy(Object *ob);
 extern void threadMonitorCache();
+extern void clearMonitorCacheRefs();
