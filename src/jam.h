@@ -882,6 +882,11 @@ typedef struct InitArgs {
 
 #define JAVA_COMPAT_VERSION "1.5.0"
 
+/* Highest class file major version accepted by the class loader.
+   This reflects the class file format understood by the parser,
+   not the Java features supported in this build. */
+#define MAX_CLASS_MAJOR_VERSION 52
+
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
