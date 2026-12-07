@@ -260,6 +260,19 @@ Class *parseClass(char *classname, char *data, int offset, int len,
     READ_U2(minor_version, ptr, len);
     READ_U2(major_version, ptr, len);
 
+    /* Reject class files newer than the VM supports */
+    if(major_version > MAX_CLASS_MAJOR_VERSION) {
+        char buff[256];
+
+        snprintf(buff, sizeof(buff),
+                 "%.200s%sUnsupported major.minor version %d.%d",
+                 classname ? classname : "", classname ? " : " : "",
+                 major_version, minor_version);
+        signalChainedExceptionName("java/lang/UnsupportedClassVersionError",
+                                   buff, NULL);
+        return NULL;
+    }
+
     if((class = allocClass()) == NULL)
         return NULL;
 
