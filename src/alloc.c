@@ -75,6 +75,14 @@
 #define HAS_HASHCODE_BIT        (1u<<31)
 #define HASHCODE_TAKEN_BIT      (1u<<30)
 
+/* The largest block which can be allocated.  The size is stored in
+   the header between the low flag bits and the hashCode bits, so the
+   largest size which fits is HASHCODE_TAKEN_BIT - OBJECT_GRAIN.  An
+   additional OBJECT_GRAIN is reserved because the block grows by one
+   word if it is moved after its hashCode has been taken (see
+   compactSlideBlock) */
+#define MAX_BLOCK_SIZE          (HASHCODE_TAKEN_BIT - 2 * OBJECT_GRAIN)
+
 #define HDR_FLAGS_MASK          ~(ALLOC_BIT|FLC_BIT|SPECIAL_BIT| \
                                   HAS_HASHCODE_BIT|HASHCODE_TAKEN_BIT)
 
@@ -97,7 +105,7 @@
 /* 1 word header format
   31                                       210
    -------------------------------------------
-  |              block size               |   |
+  |  |            block size              |   |
    -------------------------------------------
    ^ has hashcode bit                        ^ alloc bit
     ^ hashcode taken bit                    ^ flc bit
@@ -1893,7 +1901,7 @@ void *gcMalloc(int len) {
        and are visible to other threads */
     static enum { gc, run_finalizers, throw_oom } state = gc;
 
-    int n = (len+HEADER_SIZE+OBJECT_GRAIN-1)&~(OBJECT_GRAIN-1);
+    uintptr_t n = (len+HEADER_SIZE+OBJECT_GRAIN-1)&~(OBJECT_GRAIN-1);
     uintptr_t largest;
     Chunk *found;
     Thread *self;
@@ -1903,6 +1911,11 @@ void *gcMalloc(int len) {
 
     /* See comment below */
     char *ret_addr;
+
+    if(n > MAX_BLOCK_SIZE) {
+        signalException(java_lang_OutOfMemoryError, NULL);
+        return NULL;
+    }
 
     /* Grab the heap lock, hopefully without having to
        wait for it to avoid disabling suspension */
@@ -1952,7 +1965,8 @@ void *gcMalloc(int len) {
         }
 
         if(verbosegc)
-            jam_printf("<GC: Alloc attempt for %d bytes failed.>\n", n);
+            jam_printf("<GC: Alloc attempt for %lld bytes failed.>\n",
+                       (long long)n);
 
         switch(state) {
 
