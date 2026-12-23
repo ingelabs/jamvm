@@ -78,8 +78,8 @@
 /* The largest block which can be allocated.  The size is stored in
    the header between the low flag bits and the hashCode bits, so the
    largest size which fits is HASHCODE_TAKEN_BIT - OBJECT_GRAIN.  An
-   additional OBJECT_GRAIN is reserved because the block grows by one
-   word if it is moved after its hashCode has been taken (see
+   additional OBJECT_GRAIN is reserved because the block grows by that
+   much if it is moved after its hashCode has been taken (see
    compactSlideBlock) */
 #define MAX_BLOCK_SIZE          (HASHCODE_TAKEN_BIT - 2 * OBJECT_GRAIN)
 
