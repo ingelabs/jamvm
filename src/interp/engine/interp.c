@@ -1286,12 +1286,16 @@ uintptr_t *executeJava() {
         if(exceptionOccurred0(ee))
             goto throwException;
 
-        if(CP_TYPE(cp, idx) == CONSTANT_ResolvedClass ||
-           CP_TYPE(cp, idx) == CONSTANT_ResolvedString) {
+        if(CP_TYPE(cp, idx) == CONSTANT_Integer ||
+           CP_TYPE(cp, idx) == CONSTANT_Float) {
+            OPCODE_REWRITE(OPC_LDC_QUICK, cache, operand);
+        } else {
+            /* Read String, Class, MethodType and MethodHandle references
+               from the constant pool so that ldc always sees the current
+               address, even after compaction */
             operand.i = idx;
             OPCODE_REWRITE(OPC_LDC_W_QUICK, cache, operand);
-        } else
-            OPCODE_REWRITE(OPC_LDC_QUICK, cache, operand);
+        }
 
         REDISPATCH
     });)
