@@ -42,3 +42,9 @@
 
 #define CLASSLIB_THREAD_EXTRA_FIELDS \
     unsigned short state;
+
+/* Values of the java.vm.specification.version and
+   java.vm.specification.vendor properties */
+
+#define CLASSLIB_VM_SPEC_VERSION JAVA_COMPAT_SPEC_VERSION
+#define CLASSLIB_VM_SPEC_VENDOR  "Sun Microsystems Inc."
