@@ -880,7 +880,9 @@ typedef struct InitArgs {
    a StackOverflow exception */
 #define STACK_RED_ZONE_SIZE 1*KB
 
-#define JAVA_COMPAT_VERSION "1.5.0"
+/* compatible Java version, used only with GNU Classpath */
+#define JAVA_COMPAT_SPEC_VERSION "1.6"
+#define JAVA_COMPAT_VERSION      JAVA_COMPAT_SPEC_VERSION ".0"
 
 /* Highest class file major version accepted by the class loader.
    This reflects the class file format understood by the parser,

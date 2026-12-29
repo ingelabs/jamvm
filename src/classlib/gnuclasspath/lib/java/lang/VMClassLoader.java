@@ -155,8 +155,8 @@ final class VMClassLoader
             specVendor = SystemProperties.getProperty("java.specification.vendor");
             specVersion = SystemProperties.getProperty("java.specification.version");
             implTitle = "JamVM";
-            implVendor = "Robert Lougher";
-            implVersion = SystemProperties.getProperty("java.runtime.version");
+            implVendor = SystemProperties.getProperty("java.vm.vendor");
+            implVersion = SystemProperties.getProperty("java.vm.version");
           } else {
             res = getBootClassPathResource("META-INF/MANIFEST.MF", i);
   
