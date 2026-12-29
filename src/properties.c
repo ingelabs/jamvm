@@ -183,9 +183,10 @@ void addDefaultProperties(Object *properties) {
     setProperty(properties, "java.vm.info", getExecutionEngineName());
     setProperty(properties, "java.vm.vendor", "INGELABS S.L.");
     setProperty(properties, "java.vm.vendor.url", "http://jamvm.org");
-    setProperty(properties, "java.vm.specification.version", "1.0");
+    setProperty(properties, "java.vm.specification.version",
+                            CLASSLIB_VM_SPEC_VERSION);
     setProperty(properties, "java.vm.specification.vendor",
-                            "Sun Microsystems Inc.");
+                            CLASSLIB_VM_SPEC_VENDOR);
     setProperty(properties, "java.vm.specification.name",
                             "Java Virtual Machine Specification");
 

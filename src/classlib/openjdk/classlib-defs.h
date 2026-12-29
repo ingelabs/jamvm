@@ -81,6 +81,21 @@
 #define CLASSLIB_THREAD_EXTRA_FIELDS \
     /* NONE */
 
+/* Values of the java.vm.specification.version and
+   java.vm.specification.vendor properties, as reported by
+   HotSpot for each version of OpenJDK */
+
+#if OPENJDK_VERSION == 8
+#define CLASSLIB_VM_SPEC_VERSION "1.8"
+#define CLASSLIB_VM_SPEC_VENDOR  "Oracle Corporation"
+#elif OPENJDK_VERSION == 7
+#define CLASSLIB_VM_SPEC_VERSION "1.7"
+#define CLASSLIB_VM_SPEC_VENDOR  "Oracle Corporation"
+#else
+#define CLASSLIB_VM_SPEC_VERSION "1.0"
+#define CLASSLIB_VM_SPEC_VENDOR  "Sun Microsystems Inc."
+#endif
+
 #ifdef JSR292
 #define ID_invokeGeneric   (MB_PREPARED + 1)
 #define ID_invokeBasic     (MB_PREPARED + 2)
